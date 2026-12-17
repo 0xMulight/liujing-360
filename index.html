@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="dark"><title>六境 · 360° 建筑全景短片</title>
+<meta name="description" content="用 40 秒，从吉萨金字塔飞到科隆大教堂。拖动画面，环顾六座建筑。">
+<link rel="canonical" href="https://0xmulight.github.io/liujing-360/">
+<meta property="og:title" content="六境 · 360° 建筑全景短片">
+<meta property="og:description" content="从吉萨到科隆，拖动画面，环顾六座建筑。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://0xmulight.github.io/liujing-360/">
+<meta property="og:image" content="https://0xmulight.github.io/liujing-360/cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#091521">
+<link rel="icon" href="data:,">
+<style>
+
+:root{--ink:#f9f7ed;--gold:#ffe1a7;--glass:#0c202e94;--padding:clamp(18px,3.4vw,68px)}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:#0b1d2b;color:var(--ink);overflow:hidden;font:14px/1.45 'Microsoft Yahei UI',sans-serif;user-select:none}
+canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+svg{fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;display:block;width:20px;height:20px}
+button{appearance:none;cursor:pointer;color:inherit;font:inherit;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;background:none;padding:0;border-radius:40px;min-width:38px;min-height:38px;white-space:nowrap}
+button:hover{color:white;background:#ffffff23}button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:5px}
+button[aria-pressed=true]{color:#122532;background:var(--gold)}
+header,footer,.row,.brand,.identity,.transport,.sides,.hint{display:flex;align-items:center}
+header,footer{position:absolute;left:0;right:0;justify-content:space-between;padding-inline:var(--padding);pointer-events:none}
+header{top:0;align-items:flex-start;background:linear-gradient(180deg,#061625ab,transparent);padding-top:max(22px,env(safe-area-inset-top));padding-bottom:70px}
+footer{bottom:0;flex-direction:column;gap:clamp(12px,2.5vh,36px);align-items:stretch;padding-top:120px;padding-bottom:max(18px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#0616262e 24%,#051320d9)}
+.glass,.transport,.sides,.hint{pointer-events:auto}
+.glass,.sides,.hint{background:var(--glass);box-shadow:inset 0 0 0 1px #ffffff42;border-radius:40px;backdrop-filter:blur(12px)}
+.brand{gap:14px;text-shadow:0 2px 9px #00172d6b}
+.brand b{font:28px 'SimSun','Songti SC',serif;letter-spacing:.22em}
+.brand small{color:var(--gold);padding-left:14px;border-left:1px solid #ffefa79c;font:14px Georgia,serif;letter-spacing:.14em}
+header .glass{display:flex;gap:1px;padding:4px}
+.glass .mode{font-size:13px;padding-inline:18px;min-height:33px;letter-spacing:.04em}
+.row{justify-content:space-between;gap:16px}
+.identity{gap:20px;color:var(--gold);text-shadow:0 1px 8px #09121a88;transition:opacity .3s}
+.identity>svg{width:64px;height:78px;stroke-width:1.15;filter:drop-shadow(0 1px 4px #06121c8a)}
+.lettering{border-left:1px solid #ffe2a975;padding-left:19px}
+h1{font:normal clamp(27px,3vw,52px)/1.14 'SimSun','Songti SC',serif;letter-spacing:.125em;margin:6px 0 0;color:var(--ink)}
+.place{font-size:13px;letter-spacing:.15em}.place i{font:12px Georgia,serif;letter-spacing:.2em;margin-left:13px}
+.sides{display:flex;gap:1px;padding:4px;align-self:flex-end}
+.sides button{padding-inline:14px;min-height:34px;font-size:13px}
+.sides button.on{color:var(--gold);background:#17232f88}
+.transport{border-top:1px solid #fff3;gap:14px;padding-top:10px;font-size:12px}
+.transport time{font:14px Georgia,serif;white-space:nowrap;flex-shrink:0;font-variant-numeric:tabular-nums;letter-spacing:.05em}
+#time{width:100%;min-width:0;accent-color:var(--gold);height:4px;cursor:pointer;margin:0}
+#pause{background:var(--gold);color:#162535;width:40px;flex-shrink:0}
+#pause svg{width:17px}#pause:hover{background:white}
+#controls{display:flex;align-items:center;gap:3px}
+#controls:before{display:block;content:"";height:18px;border-left:1px solid #ffffff66;margin-right:9px}
+#sound{font-size:13px;min-width:80px}
+#tip{position:absolute;top:96px;left:50%;transform:translate(-50%,0);font-size:13px;gap:10px;white-space:nowrap;padding:10px 18px;transition:opacity .5s;pointer-events:none}
+#tip.away{opacity:0}#tip svg{width:17px}
+#msg{color:#ffefcd;position:absolute;left:50%;top:44%;transform:translateX(-50%);padding:22px;background:#102332ed;text-align:center;line-height:1.9;border-radius:6px;max-width:510px}
+#msg a{color:var(--gold)}
+#angle{position:absolute;right:var(--padding);top:88px;font:12px Georgia,serif;letter-spacing:.07em;text-align:center;text-shadow:0 1px 4px #07182577;pointer-events:none}
+#angle svg{width:48px;height:48px;margin:0 auto 4px}
+#angle path{fill:var(--gold);stroke-width:0}
+#angle circle{fill:#112b3877;stroke-width:1;stroke:#fff9}
+body.clean header,body.clean footer,body.clean #angle,body.clean #tip{display:none}
+#show{display:none;position:absolute;bottom:24px;right:24px;opacity:.41}
+body.clean #show{display:flex}body.clean #show:hover{opacity:1}
+[hidden]{display:none!important}
+#photoNote{flex:1;text-align:left;letter-spacing:.1em;color:#ffefcd}
+@media(max-width:720px),(max-height:540px){
+:root{--padding:14px}header{padding-top:14px;padding-bottom:42px}.brand b{font-size:22px}.brand{gap:7px}.brand small{padding-left:8px;font-size:12px;letter-spacing:0}
+.glass .mode{padding-inline:10px;min-height:28px;font-size:12px}.identity{gap:11px}
+.identity>svg{width:32px;height:51px}.lettering{padding-left:11px}.place{font-size:11px}.place i{display:none}
+h1{font-size:23px}.sides button{padding-inline:9px;font-size:12px;min-height:27px}
+#angle{top:68px;font-size:11px}#angle svg{width:34px;height:34px}footer{gap:8px;padding-bottom:8px;padding-top:64px}
+#tip{top:69px;font-size:11px;padding:8px 12px}.transport{gap:6px;padding-top:7px}
+.transport button{min-width:30px;min-height:32px}#pause{width:32px}#sound{min-width:32px}#sound span,#controls:before,#clock{display:none}
+#controls{gap:0}.row{gap:10px}
+}
+@media(max-width:548px){.row{align-items:flex-start;flex-direction:column}.sides{align-self:auto}.sides button{padding-inline:16px}.identity{margin-bottom:3px}}
+@media(max-height:420px){.identity{display:none}.sides{margin-left:auto}#tip{display:none}}
+#tip{left:var(--padding);transform:none;top:80px;font-size:12px}
+#tip svg{flex-shrink:0}
+@media (max-width:720px){#tip{top:62px;left:var(--padding);padding:6px 10px;font-size:11px}}
+@media (max-width:548px){#tip{top:29%;padding:7px;max-width:96px;white-space:normal;gap:6px}#tip svg{display:none}}
+@media (max-width:380px){.sides button{padding-inline:11px}#controls button{min-width:27px}.brand small{display:none}.transport{gap:4px}}
+.brand b{letter-spacing:.16em}.brand small{font-size:13px}
+#chapters{border-left:1px solid #f7dfad54;margin-left:5px;border-radius:36px}
+#chapters svg{width:16px}
+#chapters[aria-expanded=true]{color:var(--gold);background:#0315239e}
+#sound{color:var(--gold);min-width:90px}
+#loading{position:absolute;left:0;bottom:0;width:100%;height:3px;pointer-events:none;background:#fff1}
+#loading i{display:block;background:var(--gold);height:100%;transition:width .22s}
+#drawer{position:absolute;top:0;bottom:0;right:0;width:min(650px,100vw);padding:clamp(18px,3.4vw,44px);z-index:4;background:linear-gradient(118deg,#071a22fa,#0c1d2bfc);overflow:auto;box-sizing:border-box;box-shadow:-5px 0 66px #010e1538;overscroll-behavior:contain}
+#backdrop{position:absolute;inset:0;z-index:3;background:#03141f5e}
+.drawerhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.drawerhead h2{font:25px 'SimSun','Songti SC',serif;letter-spacing:.22em;margin:0}
+.drawerhead small{margin-left:11px;font:11px Georgia,serif;letter-spacing:.17em;color:var(--gold)}
+#tiles{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,2vw,24px) 16px}
+#tiles article{display:flex;flex-direction:column;border-bottom:1px solid #c1ad8845;padding-bottom:8px}
+#tiles .cover{width:100%;background:#122a34;aspect-ratio:16/8.7;position:relative;overflow:hidden;border-radius:3px;isolation:isolate}
+.cover img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;transition:transform .3s}
+.cover:hover img{transform:scale(1.04)}
+.cover::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 26%,#020d16dc);z-index:1}
+.cover span{z-index:2;position:absolute;bottom:11px;left:14px;font:clamp(16px,1.66vw,22px) 'SimSun','Songti SC',serif;letter-spacing:.07em}
+.cover i{font:14px Georgia,serif;letter-spacing:.04em;margin-right:8px;color:var(--gold)}
+#tiles .opts{display:flex;margin-top:5px;align-items:stretch}
+.opts button{flex:1;min-height:29px;justify-content:center;font-size:13px;color:#fffc}
+.opts button.on{color:var(--gold);background:#cfb27626}
+.opts time{font:13px Georgia;color:#c7c5c0}
+.opts button.on time{color:var(--gold)}
+#drawer p{color:#a8b6bd;font-size:12px;line-height:1.8;letter-spacing:.02em}
+.sides{align-items:center}.sides button.on{background:#fbe1a3;color:#172733}
+.sides svg{width:17px}.sides button[data-skip]{min-width:32px;padding-inline:8px}
+.sep{display:block;height:17px;border-left:1px solid #fffc}
+#angle{top:96px}
+#tip{top:81px}#photoNote{font-size:13px}
+#msg{min-width:min(85vw,320px)}
+@media(min-width:720px) and (min-height:870px){#drawer{width:min(650px,93vw)}}
+@media(max-width:720px),(max-height:540px){#angle{top:62px}#sound{min-width:28px}#tip{top:62px}.sides button{min-height:32px}.sides button[data-skip]{min-width:28px;padding-inline:6px}#drawer{width:min(550px,100vw)}#chapters svg{display:none}#photoNote{font-size:11px}.brand small{font-size:11px}}
+@media(max-width:548px){#tip{top:21%;max-width:98px}.sides button{padding-inline:11px}#tiles{gap:14px 10px}.cover span{bottom:8px;left:9px;font-size:16px}#drawer{padding:20px 14px}.opts button{font-size:12px;gap:4px}.opts time{font-size:11px}.drawerhead small{font-size:10px}}
+@media(max-width:410px){.brand small,.cover i{display:none}.glass .mode{padding-inline:9px}}
+@media(max-width:355px){.glass .mode{padding-inline:7px}.sides button{padding-inline:8px}.brand b{font-size:18px}.opts time{display:none}}
+@media(max-height:480px){#tiles{grid-template-columns:1fr 1fr 1fr}#drawer{width:100%;padding:12px 24px}.drawerhead{margin-bottom:12px}}
+@media(max-height:420px){.identity{display:flex}.identity>svg,.place{display:none}.lettering{border:0;padding:0}h1{margin:0;font-size:20px}.row{align-items:center;flex-direction:row}}
+@media(max-height:420px) and (max-width:480px){.identity{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+
+.identity,footer>.row,#photo,#clip,#angle{display:none!important}
+header .brand small{font-family:Georgia,serif}
+footer{padding-top:40px}.transport{border-top:none}
+#subtitle{position:absolute;left:0;width:100%;text-align:center;bottom:max(12.5vh,88px);font:500 clamp(17px,3.65vh,54px)/1.45 "Microsoft YaHei UI","PingFang SC",sans-serif;letter-spacing:.02em;color:white;text-shadow:0 2px 3px #000,1px 0 2px #000,-1px 0 2px #000,0 -1px 2px #000;pointer-events:none;white-space:pre-wrap;box-sizing:border-box;padding-inline:7px}
+body.clean #subtitle{bottom:7.25vh}#subtitle:empty{display:none}
+
+#tip {max-width:none;top:max(74px,env(safe-area-inset-top));left:var(--padding)}
+#screen {opacity:0;transition:opacity .3s}
+body.ready #screen {opacity:1}
+body:not(.ready) #tip{display:none}
+#prepare{position:absolute;inset:0;display:grid;place-content:center;gap:15px;text-align:center;pointer-events:none;background:radial-gradient(ellipse at center,#19384a,#07131f)}
+#prepare b{font:38px 'Songti SC','SimSun',serif;letter-spacing:.36em;margin-left:.36em}
+#prepare span{color:var(--gold);font-size:13px;letter-spacing:.18em}
+#begin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#132432;background:var(--gold);padding:12px 26px;letter-spacing:.1em;box-shadow:0 3px 40px #0003}
+#msg{z-index:10}
+#time{height:26px;background:transparent}
+#sound{min-width:88px}
+#subtitle{bottom:max(13vh,82px);text-wrap:balance}
+@media(max-width:720px),(max-height:540px){#sound{min-width:30px}#subtitle{font-size:clamp(14px,4.2vw,22px);bottom:max(10vh,58px)}#tip{top:64px}}
+@media(max-width:410px){.brand small{display:block}.glass .mode{padding-inline:8px}}
+@media(max-width:340px){.brand small{display:none}#controls button{min-width:25px}}
+@media(max-height:460px){#subtitle{bottom:56px;font-size:16px}}
+@media(prefers-reduced-motion:reduce){#screen{transition:none}}
+</style><style>#drawer .opts{flex-wrap:wrap}#drawer .opts button{white-space:nowrap;padding:2px 5px}#drawer .opts button:nth-child(3){flex-basis:100%}#edition{font-size:12px;color:var(--gold)}#source{color:#efcf93;min-height:36px;font-size:14px}#drawer{overflow-y:auto}</style><style>
+#subtitle,body.clean #subtitle{display:block;position:absolute;left:clamp(22px,5vw,136px);bottom:clamp(84px,12.8vh,178px);width:min(81vh,51vw);min-width:438px;height:0;padding:0;margin:0;pointer-events:none;overflow:visible}
+#subtitle img{display:block;position:absolute;left:0;top:0;width:112%;max-width:none;height:auto;pointer-events:none}
+#subtitle img[hidden]{display:none!important}
+@media(max-width:720px),(max-height:540px){#subtitle,body.clean #subtitle{bottom:max(67px,11vh);left:5.5vw;min-width:min(107vw,460px);width:49vw}}
+@media(max-height:440px){#subtitle,body.clean #subtitle{bottom:55px;min-width:0;width:min(91vh,85vw)}}
+body.clean #subtitle{bottom:8vh}
+#lang[aria-pressed="false"]{color:#ddd}
+</style><style>#prepare span{font-variant-numeric:tabular-nums}#prepare i{display:block;position:relative;width:190px;height:2px;background:#ffffff20;margin:0 auto}#prepare em{height:100%;position:absolute;background:var(--gold);left:0;width:0;transition:width .12s linear}</style><style>
+#prepare{background:linear-gradient(180deg,#0714206e,#060e1cd6),url('./cover.jpg') center/cover}
+#prepare b{text-shadow:0 1px 22px #000b}
+#qualityRow{display:flex;gap:15px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:12px 0}
+#qualityRow a,#msg a,#lite{color:var(--gold);text-decoration:none;border:1px solid #f5d39666;padding:7px 12px;border-radius:18px;font-size:13px;letter-spacing:.03em}
+#msg a{display:inline-block;margin-top:14px}#lite{pointer-events:auto;margin:8px auto 0;background:#071420b0}
+#qualityRow a:hover,#lite:hover{background:#ffebc226}#qualityRow a[hidden],#lite[hidden]{display:none}
+#msg{max-width:86vw}
+</style></head>
+<body>
+<div id="prepare"><b>六境</b><span>正在载入 6K 全景</span><i><em id="progress6"></em></i><a id="lite" href="?q=mobile" hidden>切换到流畅模式</a></div>
+<canvas id="screen" aria-label="六境全景。按住拖动视角，滚轮缩放，方向键转动，空格暂停。"></canvas>
+<header>
+ <div class="brand"><b>六境</b><small>360°</small></div>
+ <div class="glass"><button class="mode" id="clip" aria-pressed="true">全景视频</button><button class="mode" id="photo" aria-pressed="false">定帧</button><button class="mode" id="lang">字幕 · 中文</button><button class="mode" id="chapters" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24"><path d="M3 4h7v6H3zM14 4h7v6h-7zM3 14h7v6H3zM14 14h7v6h-7z"/></svg>章节</button></div>
+</header>
+<div id="tip" class="hint"><svg viewBox="0 0 24 24"><path d="M3 12h18m-4-4 4 4-4 4M7 8l-4 4 4 4M12 3v18m-4-14 4-4 4 4M8 17l4 4 4-4"/></svg><span>按住拖动看四周 · 滚轮缩放</span></div>
+<div id="angle"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22"/><path id="needle" d="M24 5 30 31 24 26 18 31Z"/><circle cx="24" cy="24" r="2.5"/></svg><span>000°</span></div>
+<footer>
+ <div class="row">
+ <div class="identity"><svg viewBox="0 0 66 80"><path d=""/></svg>
+ <div class="lettering"><div class="place"></div><h1></h1></div></div>
+ <div class="sides" aria-label="切换镜头">
+ <button data-skip id="back" aria-label="上一镜" title="上一镜"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+ <button data-type="0" id="near">特写</button><button data-type="1" id="wide">全景</button>
+ <button data-skip id="next" aria-label="下一镜" title="下一镜"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+ <span class="sep"></span><button id="turn" title="转身看背后">转身</button>
+ </div></div>
+ <div class="transport">
+  <button id="pause" title="播放或暂停（空格）" aria-label="播放"></button>
+  <time id="clock">0:00 / 0:40</time><input aria-label="播放进度" id="time" type="range" min="0" max="40" step="0.001" value="0">
+  <button id="sound" title="配乐"></button><span id="photoNote" hidden>定帧 · 可拖动</span>
+  <div id="controls">
+   <button id="less" title="缩小" aria-label="缩小"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+   <button id="more" title="放大" aria-label="放大"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+   <button id="home" title="回正" aria-label="回正"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.4"/><circle cx="12" cy="12" r="2.15"/><path d="M12 2v4M2 12h4m12 0h4m-10 0v4"/></svg></button>
+   <button id="hide" title="隐藏控件（H）" aria-label="隐藏控件"><svg viewBox="0 0 24 24"><path d="M3 3l18 18M3 12q3-4 5-4m4-2q5 0 10 6l-3 3m-3 2q-8 4-14-5"/></svg></button>
+   <button id="full" title="切换全屏" aria-label="切换全屏"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></svg></button>
+  </div>
+ </div>
+</footer>
+<button id="show" class="glass" title="显示控件" aria-label="显示控件"><svg viewBox="0 0 24 24"><path d="M2 12q10-13 20 0-10 13-20 0Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+<div id="backdrop" hidden></div><aside id="drawer" hidden role="dialog" aria-labelledby="navhead" aria-modal="true"><div class="drawerhead"><h2 id="navhead">六境<small>CHAPTERS</small></h2><button class="glass" id="exit" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div><div id="tiles"><article><button class="cover" data-i="0" aria-label="吉萨金字塔全景"><img src="./art/53465d91325a.jpg" alt=""><span><i>01</i>吉萨金字塔</span></button><div class="opts"><button data-i="0"><time>0:00</time>全景</button><button data-i="1"><time>0:03.5</time>特写</button></div></article><article><button class="cover" data-i="3" aria-label="万里长城全景"><img src="./art/696030e84b94.jpg" alt=""><span><i>02</i>万里长城</span></button><div class="opts"><button data-i="2"><time>0:06</time>特写</button><button data-i="3"><time>0:08.5</time>全景</button></div></article><article><button class="cover" data-i="5" aria-label="泰姬陵全景"><img src="./art/c727eb997385.jpg" alt=""><span><i>03</i>泰姬陵</span></button><div class="opts"><button data-i="4"><time>0:12</time>特写</button><button data-i="5"><time>0:14.5</time>全景</button></div></article><article><button class="cover" data-i="7" aria-label="圣家堂全景"><img src="./art/32beee8b02c4.jpg" alt=""><span><i>04</i>圣家堂</span></button><div class="opts"><button data-i="6"><time>0:18</time>特写</button><button data-i="7"><time>0:20.5</time>全景</button></div></article><article><button class="cover" data-i="9" aria-label="哈利法塔全景"><img src="./art/b97416caa9d2.jpg" alt=""><span><i>05</i>哈利法塔</span></button><div class="opts"><button data-i="8"><time>0:24</time>特写</button><button data-i="9"><time>0:26.5</time>全景</button></div></article><article><button class="cover" data-i="11" aria-label="科隆大教堂全景"><img src="./art/baaaa10c7b91.jpg" alt=""><span><i>06</i>科隆大教堂</span></button><div class="opts"><button data-i="10"><time>0:30</time>特写</button><button data-i="11"><time>0:32.5</time>全景</button><button data-i="12"><time>0:36</time>穿塔</button></div></article></div><p>拖动环顾四周，双击回正。地名显示 3 秒，点「字幕」可关闭。</p><div id="qualityRow"><small id="edition">正在检测画质</small><a id="switch" href="?q=mobile">切换到流畅模式</a></div></aside>
+ <div id="msg" hidden></div><div id="loading"><i id="bar"></i></div>
+<div id="subtitle" role="img"><img id="tag0" src="./art/08dea043b557.png" style="transform:translate(-29.16667%,-59.19643%)" alt="埃及·吉萨  ｜  吉萨金字塔" hidden><img id="tag1" src="./art/d6e4f91e9285.png" style="transform:translate(-27.85088%,-68.12500%)" alt="中国北方  ｜  万里长城" hidden><img id="tag2" src="./art/1c9de6b1d4d3.png" style="transform:translate(-29.16667%,-52.14286%)" alt="印度·阿格拉  ｜  泰姬陵" hidden><img id="tag3" src="./art/a7ce3c0bbf17.png" style="transform:translate(-23.84868%,-53.39286%)" alt="西班牙·巴塞罗那  ｜  圣家堂" hidden><img id="tag4" src="./art/c08f9f9288d7.png" style="transform:translate(-29.98904%,-41.60714%)" alt="阿联酋·迪拜  ｜  哈利法塔" hidden><img id="tag5" src="./art/0c4dbb67d69f.png" style="transform:translate(-26.37061%,-47.67857%)" alt="德国·科隆  ｜  科隆大教堂" hidden></div>
+<button id="begin" hidden>点击播放</button>
+<script id="control">
+'use strict';
+const $=id=>document.getElementById(id);
+let picture=new Image();const film=document.createElement('video'),canvas=$('screen');
+const warn=m=>{$('msg').hidden=false;$('msg').innerHTML=m};
+const hide=()=>{$('msg').hidden=true};
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),rad=Math.PI/180;
+let photo=false,frameReady=false,showing='',stamp=-1,yaw=0,pitch=30,fov=76,dirty=true,target=null,photoReady=false,oldTime=0,upload=true,autostart=true;
+const setFov=v=>{fov=clamp(v,30,105);dirty=true};
+const direction=()=>{const a=Math.round((yaw+3600)%360)%360;$('needle').style.transform='rotate('+a+'deg)';$('needle').style.transformOrigin='24px 24px';$('angle').lastElementChild.textContent=String(a).padStart(3,'0')+'°'};
+const chapters=[["吉萨金字塔", "埃及吉萨", "GIZA · EGYPT", "M1 70h64M4 65l13-19 5 7M13 65l25-42 25 42zM38 23l6 42M32 33h12M1 75h64M51 46l6-8 8 14M13 25a7 7 0 1 0 0 .1z"], ["万里长城", "中国北方", "NORTHERN CHINA", "M1 71l13-16 10-1 9 5 10-8 11-2 11-9M1 61l11-16 12-1 8 6 10-8 12-2 11-10M10 46l2-19h11l2 17m-14-17-1-5h4v2h3v-2h3v2h3v-2h3l-2 5M15 37v-5h4v5M43 42l1-15h10l1 12M43 27h12v-4H43zM1 72h64"], ["泰姬陵", "印度阿格拉", "AGRA · INDIA", "M2 73h62M8 69h50M12 68V45h42v23M23 68V43h20v25M27 68V55q1-4 6-7 5 3 6 7v13M22 42C13 29 32 26 33 20c1 6 20 9 11 22zM33 20v-6M14 45v-5q4-12 8 0v5M44 44v-4q4-12 8 0v5M4 70l1-32h3l1 32M3 40q3-16 7 0zM57 70l1-32h3l1 32M56 40q3-16 7 0zM3 52h7M56 52h7M3 62h7M56 62h7M15 66V55q3-6 6 0v11M45 66V55q3-6 6 0v11"], ["圣家堂", "西班牙巴塞罗那", "BARCELONA · SPAIN", "M1 73h64M4 70l3-29 4 17 4-39 4 26 4-30 3 25 7-32 7 32 3-25 4 30 4-26 4 39 4-17 3 29zM33 11V2M30 5h6M13 19l2-4 2 4-2 2zM21 15l2-4 2 4-2 2zM41 15l2-4 2 4-2 2zM49 19l2-4 2 4-2 2zM15 70Q21 48 33 35q12 13 18 35M24 70q1-14 9-18 8 4 9 18M12 69l6-9 3 9m24 0 3-9 6 9M33 42v6M30 45h6"], ["哈利法塔", "阿联酋迪拜", "DUBAI · UAE", "M2 75h62M5 70h54M11 70V54h5V43h4V29h6V19h5V8h2V2m0 6v8h3v11h4v10h5v10h5v14h5v9M31 19v51m5-43v43m4-33v33m5-23v23M20 43v27m6-41v41M16 54v16m34-9v9"], ["科隆大教堂", "德国科隆", "COLOGNE · GERMANY", "M2 73h62M4 70h58M7 69V36l4 5 5-36 6 36 4-5v10l7-10 7 10V36l4 5 6-36 5 36 4-5v33M7 44h19m14 0h19M7 56h19m14 0h19M16 13v21m34-21v21M12 55v-5l4-5 4 5v5M46 55v-5l4-5 4 5v5M12 70v-6l4-5 4 5v6M46 70v-6l4-5 4 5v6M26 69v-7l7-7 7 7v7M33 43v7m-3-4h6M4 68V52l3-5m55 21V52l-3-5"]];
+const lenses=[[0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 1, 58], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 11, 66], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [0, 5, 72], [11.8, -11.0, 55.0], [11.5425, -10.98577, 55.01778], [11.28398, -10.97149, 55.03564], [11.02342, -10.9571, 55.05363], [10.75982, -10.94253, 55.07184], [10.49218, -10.92774, 55.09032], [10.21954, -10.91268, 55.10915], [9.94096, -10.89729, 55.12839], [9.65554, -10.88152, 55.1481], [9.36242, -10.86533, 55.16834], [9.06078, -10.84866, 55.18917], [8.74985, -10.83148, 55.21065], [8.42891, -10.81375, 55.23281], [8.0973, -10.79543, 55.25571], [7.75442, -10.77649, 55.27939], [7.39974, -10.75689, 55.30389], [7.03279, -10.73662, 55.32923], [6.65318, -10.71565, 55.35544], [6.26057, -10.69395, 55.38256], [5.85473, -10.67153, 55.41058], [5.43548, -10.64837, 55.43954], [5.00272, -10.62446, 55.46943], [4.55643, -10.5998, 55.50025], [4.09667, -10.5744, 55.532], [3.62358, -10.54826, 55.56467], [3.13736, -10.5214, 55.59825], [2.63831, -10.49383, 55.63271], [2.12678, -10.46557, 55.66804], [1.60321, -10.43664, 55.7042], [1.06809, -10.40708, 55.74115], [0.522, -10.37691, 55.77887], [-0.03444, -10.34616, 55.8173], [-0.60054, -10.31489, 55.85639], [-1.17554, -10.28312, 55.8961], [-1.75867, -10.2509, 55.93637], [-2.34907, -10.21828, 55.97715], [-2.94587, -10.18531, 56.01836], [-3.54814, -10.15204, 56.05995], [-4.15492, -10.11851, 56.10186], [-4.76525, -10.08479, 56.14401], [-5.37813, -10.05093, 56.18633], [-5.99254, -10.01699, 56.22877], [-6.60746, -9.98301, 56.27123], [-7.22187, -9.94907, 56.31367], [-7.83475, -9.91521, 56.35599], [-8.44508, -9.88149, 56.39814], [-9.05186, -9.84796, 56.44005], [-9.65413, -9.81469, 56.48164], [-10.25093, -9.78172, 56.52285], [-10.84133, -9.7491, 56.56363], [-11.42446, -9.71688, 56.6039], [-11.99946, -9.68511, 56.64361], [-12.56556, -9.65384, 56.6827], [-13.122, -9.62309, 56.72113], [-13.66809, -9.59292, 56.75885], [-14.20321, -9.56336, 56.7958], [-14.72678, -9.53443, 56.83196], [-15.23831, -9.50617, 56.86729], [-15.73736, -9.4786, 56.90175], [-16.22358, -9.45174, 56.93533], [-16.69667, -9.4256, 56.968], [-17.15643, -9.4002, 56.99975], [-17.60272, -9.37554, 57.03057], [-18.03548, -9.35163, 57.06046], [-18.45473, -9.32847, 57.08942], [-18.86057, -9.30605, 57.11744], [-19.25318, -9.28435, 57.14456], [-19.63279, -9.26338, 57.17077], [-19.99974, -9.24311, 57.19611], [-20.35442, -9.22351, 57.22061], [-20.6973, -9.20457, 57.24429], [-21.02891, -9.18625, 57.26719], [-21.34985, -9.16852, 57.28935], [-21.66078, -9.15134, 57.31083], [-21.96242, -9.13467, 57.33166], [-22.25554, -9.11848, 57.3519], [-22.54096, -9.10271, 57.37161], [-22.81954, -9.08732, 57.39085], [-23.09218, -9.07226, 57.40968], [-23.35982, -9.05747, 57.42816], [-23.62342, -9.0429, 57.44637], [-23.88398, -9.02851, 57.46436], [-24.1425, -9.01423, 57.48222], [-24.4, -9.0, 57.5], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, -2, 67], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 9, 49], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 16, 72], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 18, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 11, 74], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 30, 79], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 10, 59], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [0, 25, 80], [-1.6, 10.0, 84], [-1.6, 9.76037, 84], [-1.6, 9.52049, 84], [-1.6, 9.28013, 84], [-1.6, 9.03903, 84], [-1.6, 8.79696, 84], [-1.6, 8.55368, 84], [-1.6, 8.30897, 84], [-1.6, 8.0626, 84], [-1.6, 7.81435, 84], [-1.6, 7.56402, 84], [-1.6, 7.31141, 84], [-1.6, 7.05632, 84], [-1.6, 6.79859, 84], [-1.6, 6.53804, 84], [-1.6, 6.27452, 84], [-1.6, 6.00789, 84], [-1.6, 5.73803, 84], [-1.6, 5.46481, 84], [-1.6, 5.18814, 84], [-1.6, 4.90794, 84], [-1.6, 4.62413, 84], [-1.6, 4.33667, 84], [-1.6, 4.04553, 84], [-1.6, 3.75066, 84], [-1.6, 3.45209, 84], [-1.6, 3.14981, 84], [-1.6, 2.84386, 84], [-1.6, 2.53427, 84], [-1.6, 2.22112, 84], [-1.6, 1.90447, 84], [-1.6, 1.58442, 84], [-1.6, 1.26108, 84], [-1.60063, 0.93456, 83.99895], [-1.61885, 0.60499, 83.96884], [-1.66198, 0.27253, 83.89751], [-1.72968, -0.06266, 83.78557], [-1.82147, -0.40041, 83.63378], [-1.93682, -0.74054, 83.44305], [-2.07508, -1.08286, 83.21444], [-2.2355, -1.42715, 82.94917], [-2.41727, -1.77322, 82.64861], [-2.61947, -2.12083, 82.31426], [-2.84111, -2.46976, 81.94777], [-3.08111, -2.81979, 81.55092], [-3.33834, -3.17067, 81.12558], [-3.61158, -3.52215, 80.67377], [-3.89957, -3.87401, 80.19756], [-4.201, -4.22599, 79.69913], [-4.51452, -4.57785, 79.18072], [-4.83874, -4.92933, 78.6446], [-5.17226, -5.28021, 78.09311], [-5.51366, -5.63024, 77.52859], [-5.86152, -5.97917, 76.95339], [-6.21443, -6.32678, 76.36985], [-6.57097, -6.67285, 75.78028], [-6.92978, -7.01714, 75.18698], [-7.2895, -7.35946, 74.59216], [-7.64883, -7.69959, 73.998], [-8.0065, -8.03734, 73.40657], [-8.36131, -8.37253, 72.81988], [-8.71209, -8.70499, 72.23985], [-9.05776, -9.03456, 71.66826], [-9.3973, -9.36108, 71.10683], [-9.72975, -9.68442, 70.55711], [-10.05422, -10.00447, 70.02058], [-10.36991, -10.32112, 69.49858], [-10.67608, -10.63427, 68.99231], [-10.97207, -10.94386, 68.50288], [-11.25728, -11.24981, 68.03126], [-11.53121, -11.55209, 67.57831], [-11.79341, -11.85066, 67.14476], [-12.04347, -12.14553, 66.73126], [-12.28109, -12.43667, 66.33835], [-12.506, -12.72413, 65.96645], [-12.71799, -13.00794, 65.61592], [-12.91688, -13.28814, 65.28704], [-13.10257, -13.56481, 64.98001], [-13.27495, -13.83803, 64.69496], [-13.43399, -14.10789, 64.43199], [-13.57964, -14.37452, 64.19115], [-13.71189, -14.63804, 63.97246], [-13.83076, -14.89859, 63.77591], [-13.93624, -15.15632, 63.60149], [-14.02835, -15.41141, 63.44918], [-14.10709, -15.66402, 63.31898], [-14.17245, -15.91435, 63.21091], [-14.22441, -16.1626, 63.12499], [-14.26292, -16.40897, 63.06131], [-14.28791, -16.65368, 63.01999], [-14.29927, -16.89696, 63.00121], [-14.3, -17.13903, 63], [-14.3, -17.38013, 63], [-14.3, -17.62049, 63], [-14.3, -17.86037, 63], [-14.3, -18.1, 63]];
+let current=-1,freeView=false,shotReady=-1,shotTicket=0,stillURL=null,drawerPlay=false,filmReady=false,pending=null;
+const times=[0.0, 3.5, 6.0, 8.5, 12.0, 14.5, 18.0, 20.5, 24.0, 26.5, 30.0, 32.5, 36.0];
+const cutAt=t=>Math.max(0,times.filter(at=>at<=t+.00005).length-1);
+const startAt=i=>times[i],lensNow=()=>lenses[Math.max(0,Math.min(959,Math.floor(film.currentTime*24+.0001)))];
+const timestamp=t=>'0:'+String(Math.min(40,Math.max(0,Math.floor(t)))).padStart(2,'0');
+const page=n=>String(n+1).padStart(2,'0');
+const closeDrawer=(go=true)=>{
+ $('drawer').hidden=$('backdrop').hidden=true;$('chapters').setAttribute('aria-expanded','false');
+ if(go&&drawerPlay&&!photo)play();drawerPlay=false;$('chapters').focus({preventScroll:true})
+};
+$('chapters').onclick=()=>{drawerPlay=!film.paused;film.pause();$('drawer').hidden=$('backdrop').hidden=false;
+ $('chapters').setAttribute('aria-expanded','true');$('exit').focus();$('tiles').querySelector('.on')?.scrollIntoView({block:'nearest'})};
+$('exit').onclick=$('backdrop').onclick=()=>closeDrawer();
+function updateClock(t){$('clock').textContent=timestamp(t)+' / 0:40';$('time').value=t}
+function centerView(){
+ freeView=false;target=null;[yaw,pitch,fov]=lensNow();dirty=true
+}
+function turn(){
+ freeView=true;target=[yaw+180,Math.max(-14,Math.min(12,pitch)),75];dirty=true
+}
+function mark(i,force=false){
+ if(!force&&current===i)return;
+ current=i;
+ const [title,place,en,path]=chapters[Math.min(5,Math.floor(i/2))];
+ document.querySelector('h1').textContent=title;
+ document.querySelector('.place').innerHTML=place+'<i>'+en+'</i>';
+ document.querySelector('.identity path').setAttribute('d',path);
+ for(const a of document.querySelectorAll('[data-i]'))a.classList.toggle('on',+a.dataset.i===i);
+ for(const a of document.querySelectorAll('[data-type]')){a.classList.toggle('on',+a.dataset.type===(i<2?1-i:i===12?2:i%2));a.setAttribute('aria-pressed',+a.dataset.type===(i<2?1-i:i===12?2:i%2))}
+ if(!freeView||force)centerView(true)
+}
+function choose(i){
+ i=(i+13)%13;
+ if(!$('drawer').hidden)closeDrawer(false);
+ mark(i,true);$('tip').classList.add('away');hide();
+ const t=startAt(i)+.006;
+ if(filmReady)film.currentTime=t;else pending=t;
+ updateClock(t);upload=dirty=true;
+ play()
+}
+function userDrag(){freeView=true;target=null;$('tip').classList.add('away');dirty=true}
+$('back').onclick=()=>choose(current-1);$('next').onclick=()=>choose(current+1);
+$('near').onclick=()=>choose(current<2?1:Math.min(10,current-current%2));$('wide').onclick=()=>choose(current<2?0:Math.min(11,current-current%2+1));
+$('turn').onclick=turn;
+for(const a of document.querySelectorAll('[data-i]'))a.onclick=()=>choose(+a.dataset.i);
+
+let captionIdx=-1, captionsEnabled=true;
+function lines(t){
+ const slot=Math.max(0,Math.min(5,Math.floor((t+.00001)/6)));
+ // Only the six wide shots carry place names. Each cue lasts exactly 72 frames.
+ const cueFrames=72;
+ const age=(t-6*slot)*24-(slot===0?0:60);
+ const k=(captionsEnabled&&age>=-0.0001&&age<cueFrames-.0001)?slot:-1;
+ const opacity=k<0?0:Math.max(0,Math.min(1,slot?age/5:1,(cueFrames-age)/8));
+ $('subtitle').style.opacity=opacity.toFixed(3);
+ if(k===captionIdx)return;
+ captionIdx=k;
+ for(let j=0;j<6;j++)$('tag'+j).hidden=(k!==j);
+ $('subtitle').setAttribute('aria-label',k<0?'':$('tag'+k).alt);
+}
+function captionButton(){
+ $('lang').textContent=captionsEnabled?'字幕 · 开':'字幕 · 关';
+ $('lang').setAttribute('aria-pressed',String(captionsEnabled));
+ $('lang').title=captionsEnabled?'关闭地名字幕':'开启地名字幕';
+}
+$('lang').onclick=()=>{captionsEnabled=!captionsEnabled;captionButton();lines(film.currentTime||0)};
+captionButton();lines(0);
+function attachMovie(){
+ film.setAttribute('playsinline','');film.setAttribute('webkit-playsinline','');
+ film.setAttribute('muted','');film.disablePictureInPicture=true;
+ film.setAttribute('aria-hidden','true');
+ film.style.cssText='position:absolute;width:1px;height:1px;left:0;top:0;pointer-events:none;opacity:.001';
+ document.body.prepend(film);
+ film.addEventListener('playing',()=>{$('begin').hidden=true;tune()});
+ film.addEventListener('loadeddata',()=>{
+  document.body.classList.add('ready');$('prepare').hidden=true;
+  setTimeout(()=>$('tip').classList.add('away'),3800);
+ },{once:true});
+ $('begin').onclick=()=>{film.muted=false;play();tune()};
+ if(!document.documentElement.requestFullscreen)$('full').hidden=true;
+const selectMode=new URLSearchParams(location.search).get('q');
+ const type='video/mp4; codecs="av01.0.16M.08,mp4a.40.2"';
+ const support=window.MediaSource&&MediaSource.isTypeSupported(type)&&window.sixMax>=6144;
+ const portable=matchMedia('(pointer:coarse)').matches||innerWidth<720||navigator.connection?.saveData;
+ const state=document.querySelector('#prepare span'),fill=$('progress6');
+ const toggleQuality=$('switch');
+ const isSmall=selectMode==='mobile'||!support||(selectMode!=='6k'&&portable);
+ const mobile=()=>{
+  state.textContent='正在载入全景影片';
+  $('lite').hidden=true;
+  toggleQuality.hidden=!support;
+  toggleQuality.textContent='切换到 6K';toggleQuality.href='?q=6k';
+  $('edition').textContent='流畅模式';
+  film.onerror=()=>{$('prepare').hidden=true;warn('影片未能载入，请检查网络。<br><a href="?q=mobile">重新打开</a>')};
+  film.src='./media/mobile.mp4';play();tune()
+ };
+ if(isSmall){mobile();return}
+ setTimeout(()=>{if(!$('prepare').hidden)$('lite').hidden=false},4600);
+ const seq=[0.0, 1.0, 2.0, 3.0, 3.5, 4.5, 5.5, 6.0, 7.0, 8.0, 8.5, 9.5, 10.5, 11.5, 12.0, 13.0, 14.0, 14.5, 15.5, 16.5, 17.5, 18.0, 19.0, 20.0, 20.5, 21.5, 22.5, 23.5, 24.0, 25.0, 26.0, 26.5, 27.5, 28.5, 29.5, 30.0, 31.0, 32.0, 32.5, 33.5, 34.5, 35.5, 36.0, 37.0, 38.0, 39.0],source6=new MediaSource(),clip=URL.createObjectURL(source6);
+ const bytesFrom=code=>{
+  if(typeof Uint8Array.fromBase64==='function')return Uint8Array.fromBase64(code);
+  const raw=atob(code),a=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)a[i]=raw.charCodeAt(i);return a;
+ };
+ let sb,ready6=false,currentLoad=-1,lastPart=-1,firstPart=-1,failed=false,busy=false;
+ const fail6=e=>{
+  if(failed)return;
+  failed=true;console.error(e);
+  const t=pending??film.currentTime;
+  if(t>0)pending=t;
+  filmReady=false;film.pause();mobile();
+  URL.revokeObjectURL(clip)
+ };
+ film.onerror=fail6;
+ const locate=t=>{let n=seq.length-1;while(n&&t<seq[n]-.00001)n--;return n};
+ const bufferEnd=()=>lastPart<0?0:seq[lastPart+1]||40;
+ function need(t){return lastPart===-1 || t<seq[firstPart]-.001 || t>bufferEnd()+.16}
+ function queue(){
+  if(failed||!ready6||source6.readyState==='closed'||!sb||sb.updating||busy||film.error)return;
+  const t=film.currentTime;
+  if(lastPart>=0&&need(t)){
+   firstPart=lastPart=-1;
+   if(sb.buffered.length){sb.remove(0,41);return}
+  }
+  if(lastPart>=0 && t>seq[firstPart]+1.65 && lastPart>firstPart){
+   firstPart++;sb.remove(0,seq[firstPart]-.0001);return;
+  }
+  if(lastPart===seq.length-1){
+   if(source6.readyState==='open')source6.endOfStream();
+   return;
+  }
+  if(bufferEnd()>t+3.2)return;
+  currentLoad=lastPart<0?Math.max(0,locate(t)-(t>0.03&&t-seq[locate(t)]<.12?1:0)):lastPart+1;
+  busy=true;
+  loadPart(currentLoad);
+ }
+ const downloading=new Map();
+ function fetchPart(n){
+  if(!downloading.has(n)){
+   const request=fetch('./media/'+String(n).padStart(2,'0')+'.m4s',{credentials:'omit'}).then(r=>{
+     if(!r.ok)throw Error('Part '+n+' / HTTP '+r.status);
+     return r.arrayBuffer();
+   }).catch(()=>null);
+   downloading.set(n,request)
+  }
+  return downloading.get(n)
+ }
+ async function loadPart(n){
+  try{
+   for(const key of downloading.keys())if(key<n||key>n+2)downloading.delete(key);
+   const req=fetchPart(n);
+   if(n+1<seq.length)fetchPart(n+1);
+   if(n+2<seq.length)fetchPart(n+2);
+   let data=await req;
+   downloading.delete(n);
+   if(!data){data=await fetchPart(n);downloading.delete(n)}
+   busy=false;
+   if(failed||film.error)return;
+   if(!data||data.byteLength<32)throw Error('Segment '+n);
+   sb.appendBuffer(data);
+   if(firstPart<0)firstPart=n;
+   lastPart=n;
+   if(n===0){fill.style.width='92%';state.textContent='正在打开 6K 全景'}
+  }catch(e){fail6(e)}
+ }
+ source6.addEventListener('sourceopen',()=>{
+  if(sb)return;
+  try{
+   sb=source6.addSourceBuffer(type);
+   sb.addEventListener('error',fail6);
+   sb.addEventListener('updateend',()=>{
+    if(!ready6){source6.duration=40;ready6=true;fill.style.width='38%'}
+    queue();
+   });
+   sb.appendBuffer(bytesFrom('AAAAIGZ0eXBpc281AAACAGlzbzVpc282YXYwMW1wNDEAAAUHbW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAAAAAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAgZ0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAGAAAAAwAAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAAAAAAAAAABAAAAAAF+bWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAAAwAAAAAABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAABKW1pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAAOlzdGJsAAAAnXN0c2QAAAAAAAAAAQAAAI1hdjAxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAGAAMAABIAAAASAAAAAAAAAABF0xhdmM2Mi4yOC4xMDIgbGlic3Z0YXYxAAAAAAAAAAAAGP//AAAAHWF2MUOBEA0ACg8CAACCmXf/v/AL4ECAgEkAAAAKZmllbAEAAAAAEHBhc3AAAAABAAAAAQAAABBzdHRzAAAAAAAAAAAAAAAQc3RzYwAAAAAAAAAAAAAAFHN0c3oAAAAAAAAAAAAAAAAAAAAQc3RjbwAAAAAAAAAAAAAB43RyYWsAAABcdGtoZAAAAAMAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAQEAAAAAAQAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAACRlZHRzAAAAHGVsc3QAAAAAAAAAAQAAAAAAAAQAAAEAAAAAAVttZGlhAAAAIG1kaGQAAAAAAAAAAAAAAAAAALuAAAAAAFXEAAAAAAAtaGRscgAAAAAAAAAAc291bgAAAAAAAAAAAAAAAFNvdW5kSGFuZGxlcgAAAAEGbWluZgAAABBzbWhkAAAAAAAAAAAAAAAkZGluZgAAABxkcmVmAAAAAAAAAAEAAAAMdXJsIAAAAAEAAADKc3RibAAAAH5zdHNkAAAAAAAAAAEAAABubXA0YQAAAAAAAAABAAAAAAAAAAAAAgAQAAAAALuAAAAAAAA2ZXNkcwAAAAADgICAJQACAASAgIAXQBUAAAAABGhPAARoTwWAgIAFEZBW5QAGgICAAQIAAAAUYnRydAAAAAAABGhPAARoTwAAABBzdHRzAAAAAAAAAAAAAAAQc3RzYwAAAAAAAAAAAAAAFHN0c3oAAAAAAAAAAAAAAAAAAAAQc3RjbwAAAAAAAAAAAAAASG12ZXgAAAAgdHJleAAAAAAAAAABAAAAAQAAAAAAAAAAAAAAAAAAACB0cmV4AAAAAAAAAAIAAAABAAAAAAAAAAAAAAAAAAAAYnVkdGEAAABabWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAbWRpcmFwcGwAAAAAAAAAAAAAAAAtaWxzdAAAACWpdG9vAAAAHWRhdGEAAAABAAAAAExhdmY2Mi4xMi4xMDI='));
+   fill.style.width='18%';
+  }catch(e){fail6(e)}
+ });
+ for(const name of ['timeupdate','seeking','seeked','waiting','playing'])film.addEventListener(name,queue);
+ setInterval(queue,180);
+ let stall;
+ film.addEventListener('waiting',()=>{
+  clearTimeout(stall);
+  stall=setTimeout(()=>{if(!failed&&!film.paused&&film.readyState<3){
+   if($('prepare').hidden)warn('正在缓冲 6K 全景<br><a href="?q=mobile">切换到流畅模式</a>');
+   else $('lite').hidden=false
+  }},3500)
+ });
+ film.addEventListener('playing',()=>{clearTimeout(stall);hide()});
+ film.src=clip;play();tune()
+}
+mark(0,true);
+
+function tune(){const icon=s=>'<svg viewBox="0 0 24 24">'+s+'</svg>';const on=film.muted;
+ $('sound').innerHTML=icon('<path d="M4 9h4l5-4v14l-5-4H4Z"/>'+(on?'<path d="m16 10 5 5m0-5-5 5"/>':'<path d="M16 8q4 4 0 8m3-11q7 7 0 14"/>'))+'<span>'+(on?'开启配乐':'关闭配乐')+'</span>';
+ $('sound').setAttribute('aria-label',on?'开启音乐':'关闭音乐');
+ $('pause').setAttribute('aria-label',film.paused?'播放':'暂停');
+ $('pause').innerHTML=icon(film.paused?'<path d="M6 4v16l13-8Z" fill="currentColor"/>':'<path stroke-width="4" d="M8 5v14M16 5v14"/>');
+}
+function play(){
+ film.play().catch(err=>{if(err.name==='NotAllowedError'){$('prepare').hidden=true;$('begin').hidden=false}tune()})
+}
+function toggle(){if(!photo){if(film.paused)play();else film.pause()}}
+$('pause').onclick=toggle;
+$('time').oninput=e=>{film.currentTime=+e.target.value;dirty=upload=true};
+$('sound').onclick=()=>{film.muted=!film.muted;if(!film.muted)play();tune()};
+$('more').onclick=()=>{userDrag();setFov(fov-9)};$('less').onclick=()=>{userDrag();setFov(fov+9)};
+$('home').onclick=()=>centerView();$('hide').onclick=$('show').onclick=()=>document.body.classList.toggle('clean');
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{warn('请按 F11 切换全屏');setTimeout(hide,1800)}};
+const events=new Map();let dist=0;
+const spread=()=>{let [a,b]=events.values();return a&&b?Math.hypot(a.x-b.x,a.y-b.y):0};
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);events.set(e.pointerId,{x:e.clientX,y:e.clientY});dist=spread();userDrag()};
+canvas.onpointermove=e=>{
+ const v=events.get(e.pointerId);if(!v)return;
+ const dx=e.clientX-v.x,dy=e.clientY-v.y;v.x=e.clientX;v.y=e.clientY;
+ if(events.size===2){const d=spread();if(dist&&d)setFov(fov*dist/d);dist=d}
+ else{const c=fov/canvas.clientHeight;yaw-=dx*c;pitch=clamp(pitch+dy*c,-89.99,89.99)}
+ dirty=true;
+};
+canvas.onpointerup=canvas.onlostpointercapture=canvas.onpointercancel=e=>events.delete(e.pointerId);
+canvas.ondblclick=()=>centerView();canvas.onwheel=e=>{e.preventDefault();userDrag();setFov(fov+Math.sign(e.deltaY)*4.2)};
+document.onkeydown=e=>{
+ if(!$('drawer').hidden){if(e.key==='Escape')closeDrawer();if(e.key==='Tab'){const list=$('drawer').querySelectorAll('button');if(e.shiftKey&&document.activeElement===list[0]){list[list.length-1].focus();e.preventDefault()}else if(!e.shiftKey&&document.activeElement===list[list.length-1]){list[0].focus();e.preventDefault()}}return}
+ if(e.key==='Escape')document.body.classList.remove('clean');
+ if(e.key.toLowerCase()==='h')$('hide').click();
+ if(e.key===' '&&!['BUTTON','INPUT'].includes(document.activeElement.tagName)){e.preventDefault();toggle()}
+ if(e.key.startsWith('Arrow')&&document.activeElement!=$('time')){
+  userDrag();e.preventDefault();yaw+=e.key==='ArrowLeft'?-6:e.key==='ArrowRight'?6:0;
+  pitch=clamp(pitch+(e.key==='ArrowUp'?6:e.key==='ArrowDown'?-6:0),-89.99,89.99)
+ }
+};
+// The local viewer only projects the finished equirectangular movie or photograph for playback.
+function init(){
+ const g=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,powerPreference:'high-performance'});
+ if(!g)throw new Error('WebGL 2');
+ const program=g.createProgram();
+ function shader(type,src){const s=g.createShader(type);g.shaderSource(s,src);g.compileShader(s);if(!g.getShaderParameter(s,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(s));g.attachShader(program,s)}
+ shader(g.VERTEX_SHADER,`#version 300 es
+ out vec2 ndc;
+ void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2))*2.0-1.0;ndc=p;gl_Position=vec4(p,0,1);}`);
+ shader(g.FRAGMENT_SHADER,`#version 300 es
+ precision highp float;
+ uniform vec4 view;
+ uniform highp sampler2D pano;
+ in vec2 ndc;
+ out vec4 color;
+ void main(){
+  vec3 r=vec3(ndc.x*view.z*view.w,ndc.y*view.z,1.0);
+  float c=cos(view.y),s=sin(view.y);
+  r.yz=vec2(c*r.y+s*r.z,c*r.z-s*r.y);
+  vec2 uv=vec2(.5+(atan(r.x,r.z)+view.x)*.15915494309,.5-atan(r.y,length(r.xz))*.31830988618);
+  color=texture(pano,uv);
+ }`);
+ g.linkProgram(program);if(!g.getProgramParameter(program,g.LINK_STATUS))throw Error(g.getProgramInfoLog(program));
+ g.useProgram(program);const lens=g.getUniformLocation(program,'view');const tex=g.createTexture();g.bindTexture(g.TEXTURE_2D,tex);
+ g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.REPEAT);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE);
+ for(const x of [g.TEXTURE_MIN_FILTER,g.TEXTURE_MAG_FILTER])g.texParameteri(g.TEXTURE_2D,x,g.LINEAR);
+ const maximum=g.getParameter(g.MAX_TEXTURE_SIZE);window.sixMax=maximum;
+ window.onresize=()=>{
+  const d=Math.min(window.devicePixelRatio||1,3,Math.min(maximum,6144)/Math.max(innerWidth,innerHeight));
+  canvas.width=Math.round(innerWidth*d);canvas.height=Math.round(innerHeight*d);g.viewport(0,0,canvas.width,canvas.height);dirty=true
+ };window.onresize();
+ function draw(now){
+  const dt=clamp(now-oldTime,1,58);oldTime=now;
+  if(filmReady&&!film.seeking)lines(film.currentTime);
+  if(!photo&&filmReady&&!film.seeking&&film.readyState>=2)mark(cutAt(film.currentTime));
+  if(filmReady&&!freeView&&!film.seeking&&stamp!==film.currentTime){
+   [yaw,pitch,fov]=lensNow();dirty=true
+  }
+  if(target){
+   const e=1-Math.exp(-dt/114);yaw+=(target[0]-yaw)*e;pitch+=(target[1]-pitch)*e;fov+=(target[2]-fov)*e;
+   if(Math.abs(target[0]-yaw)+Math.abs(target[1]-pitch)+Math.abs(target[2]-fov)<.04){[yaw,pitch,fov]=target;target=null}dirty=true
+  }
+  let vid=!photo&&film.readyState>=2;
+  if(!vid&&(!photo||!photoReady)){requestAnimationFrame(draw);return}
+  const src=vid?'video':'photo';
+  if(!film.requestVideoFrameCallback&&stamp!==film.currentTime)upload=true;
+  if(showing!==src||(vid&&upload)){
+   let source=vid?film:picture;
+   if(!vid&&source.naturalWidth>maximum){const c=document.createElement('canvas');c.width=maximum;c.height=maximum/2;c.getContext('2d').drawImage(source,0,0,c.width,c.height);source=c}
+   g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,source);
+   showing=src;stamp=film.currentTime;upload=false;dirty=true
+  }
+  if(dirty){
+   g.uniform4f(lens,(yaw%360)*rad,pitch*rad,Math.tan(fov*rad/2),canvas.width/canvas.height);
+   g.drawArrays(g.TRIANGLES,0,3);direction();dirty=false;
+   if(!photo)updateClock(film.currentTime);
+  }
+  requestAnimationFrame(draw)
+ }
+ film.onloadedmetadata=()=>{$('edition').textContent=(film.videoWidth===6144?'6K · ':'流畅 · ')+film.videoWidth+' × '+film.videoHeight+' · 24 帧/秒';for(const t of film.textTracks)t.mode='disabled';filmReady=true;if(pending!==null){film.currentTime=pending;pending=null}};
+ film.oncanplay=()=>{$('loading').hidden=true};
+  film.muted=true;film.playsInline=true;film.loop=true;film.preload='auto';
+ film.onpause=film.onplay=film.onvolumechange=tune;film.onseeked=film.onloadeddata=()=>{upload=dirty=true};
+ film.onerror=()=>{$('prepare').hidden=true;warn('影片未能播放。请在支持 6K 解码的桌面版 Chrome 或 Edge 中打开。<br><a href="">重新加载</a>')};
+ if(film.requestVideoFrameCallback){const update=()=>{upload=true;film.requestVideoFrameCallback(update)};film.requestVideoFrameCallback(update)}
+ tune();attachMovie();
+
+ if(matchMedia('(pointer: coarse)').matches)$('tip').lastElementChild.textContent='单指转动 · 双指缩放 · 点喇叭听配乐';
+ requestAnimationFrame(draw)
+}
+addEventListener('DOMContentLoaded',()=>{try{init()}catch(e){$('prepare').hidden=true;warn('当前浏览器无法显示全景。请用系统浏览器打开，并开启硬件加速。');console.error(e)}});
+</script>
+</body></html>
